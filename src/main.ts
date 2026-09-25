@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { updateElectronApp } from "update-electron-app";
+import { IUpdateInfo, updateElectronApp } from "update-electron-app";
 
 import { BrowserWindow, Notification, app, shell } from "electron";
 import started from "electron-squirrel-startup";
@@ -16,6 +16,7 @@ import { initTray } from "./native/tray";
 import { initVirtualMic } from "./native/virtualMic";
 import { BUILD_URL, createMainWindow, mainWindow } from "./native/window";
 
+
 const applyAppName = () => {
   try {
     app.setName("AviaClient");
@@ -27,6 +28,25 @@ const applyAppName = () => {
     /* empty */
   }
 };
+
+// In Flatpak, we have to update the temp dir to a shared directory across host and sandbox;
+// otherwise, the icon will not show up in the tray when using app indicators.
+if (process.platform === "linux" && process.env.FLATPAK_ID) {
+  const runtimeDir = process.env.XDG_RUNTIME_DIR;
+  if (runtimeDir) {
+    try {
+      const sharedTmpDir = path.join(runtimeDir, "app", process.env.FLATPAK_ID);
+      fs.mkdirSync(sharedTmpDir, { recursive: true });
+      process.env.TMPDIR = sharedTmpDir;
+    } catch (error) {
+      console.error("Failed to set up host-visible TMPDIR:", error);
+    }
+  }
+}
+
+// Squirrel-specific logic
+// create/remove shortcuts on Windows when installing / uninstalling
+// we just need to close out of the app immediately
 
 if (started) {
   app.quit();
