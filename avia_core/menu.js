@@ -169,6 +169,7 @@
             if (!item || typeof item.id !== "string" || !item.id.trim()) {
                 console.error("[AviaMenu] unregister: item.id must be a non-empty string, got", item?.id); return;
             }
+
             const id = item.id.trim();
 
             const rIdx = registeredItems.findIndex(i => i.id === id);
@@ -609,10 +610,10 @@
     function injectToolbarButton() {
         if (document.getElementById("avia-menu-toolbar-btn")) return;
 
-        const pinBtn = document.querySelector(
-            `.app_body > div > div:first-child
-                > button[aria-label]:has(> svg > path[d^='m640-480 80 80v80H520v240l-40'])`
+        const pinBtn = [...document.querySelectorAll("button")].find(
+            btn => btn.querySelector(':scope > span.material-symbols-outlined')?.textContent.trim() === "keep"
         );
+
         if (!pinBtn) return;
 
         const btn = pinBtn.cloneNode(false);
