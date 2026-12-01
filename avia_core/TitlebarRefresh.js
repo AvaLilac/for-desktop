@@ -6,8 +6,10 @@
         if (document.querySelector(".avia-refresh-button")) return;
 
         const minimizeBtn = [...document.querySelectorAll("a")].find(a => {
-            const path = a.querySelector("svg path");
-            return path && path.getAttribute("d") === "M240-120v-60h481v60z";
+            const ripple = a.querySelector(":scope > md-ripple");
+            const icon = a.querySelector(":scope > span.material-symbols-outlined");
+
+            return !!ripple && icon?.textContent.trim() === "minimize";
         });
 
         if (!minimizeBtn) return;
