@@ -3,11 +3,18 @@
     window.__AVIA_CATEGORY_SETTINGS__ = true;
 
     function inject(){
-
         if(document.getElementById('avia-cloned-settings')) return;
 
-        const spans = [...document.querySelectorAll('span')];
-        const target = spans.find(s => s.textContent.trim() === "User Settings");
+        const target = [...document.querySelectorAll('a')].find(a => {
+            const layout = a.querySelector(':scope > div');
+            if(!layout) return false;
+
+            const icon = layout.querySelector(':scope > span.material-symbols-outlined');
+            const content = layout.querySelector(':scope > div');
+
+            return icon?.textContent.trim() === "palette" && !!content;
+        });
+
         if(!target) return;
 
         const container = target.parentElement;
@@ -23,26 +30,25 @@
         if(list) list.innerHTML = "";
 
         container.parentNode.insertBefore(clone, container.nextSibling);
-        }
+    }
 
-        new MutationObserver(() => {
-            inject();
-        }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => {
+        inject();
+    }).observe(document.body, { childList: true, subtree: true });
 
     inject();
 
     const categoryRegisteredItems = [];
 
     function findCategoryTemplateButton(){
-        return [...document.querySelectorAll(
-            `.settings_sidebar .content a.button:has(
-                > div
-                > svg
-                > path[d^='M12 22C6.49 22']
-            )`
-        )].find((a) => {
-            const label = a.querySelector('div > svg + div > div');
-            if(label.textContent === "Appearance") return a;
+        return [...document.querySelectorAll('a')].find(a => {
+            const layout = a.querySelector(':scope > div');
+            if(!layout) return false;
+
+            const icon = layout.querySelector(':scope > span.material-symbols-outlined');
+            const content = layout.querySelector(':scope > div');
+
+            return icon?.textContent.trim() === "palette" && !!content;
         });
     }
 
@@ -57,8 +63,8 @@
         const label = [...btn.querySelectorAll("div")].find(d => d.children.length === 0);
         if(label) label.textContent = item.name;
 
-        const oldSvg = btn.querySelector("svg");
-        if(oldSvg) oldSvg.remove();
+        const oldIcon = btn.querySelector(':scope > div > span.material-symbols-outlined');
+        if(oldIcon) oldIcon.remove();
 
         if(item.icon){
             const iconSpan = document.createElement("span");
@@ -67,8 +73,8 @@
             const iconName = filled ? item.icon.slice(0, -5) : item.icon;
             iconSpan.textContent = iconName;
             iconSpan.style.cssText = "margin-right:8px;flex-shrink:0;display:block;font-variation-settings:'FILL' " + (filled ? "1" : "0") + ",'wght' 400,'GRAD' 0;font-size:20px;";
-            const firstChild = btn.firstChild;
-            btn.insertBefore(iconSpan, firstChild);
+            const layout = btn.querySelector(':scope > div');
+            if(layout) layout.insertBefore(iconSpan, layout.firstChild);
         }
 
         btn.onclick = (e) => {
@@ -89,6 +95,7 @@
     function renderCategoryItems(){
         const list = getCategoryList();
         if(!list) return;
+
         for(const item of categoryRegisteredItems){
             if(list.querySelector(`[data-avia-category-id="${item.id}"]`)) continue;
             const btn = buildCategoryButton(item);
